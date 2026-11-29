@@ -2,7 +2,22 @@
 
 Chatbot API, powered by AI with RAG: Backend
 
-To run project run:
+## Stack:
+
+- Python
+- FastAPI
+- OpenAI API (can also be adapted to use Anthropic API)
+- PostgreSQL
+
+Run database container via Docker:
+
+- `docker compose up`
+
+Check Docker is running with database
+
+- `docker compose ps`
+
+To run project:
 
 - `uv run uvicorn app.main:app --reload`
 

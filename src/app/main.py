@@ -21,7 +21,14 @@ from app.core.exceptions import (
 )
 from app.api.middleware import request_context_middleware
 
+from app.core.logging import configure_logging
+
 settings = get_settings()
+
+configure_logging(
+    log_level=settings.log_level,
+    environment=settings.environment,
+)
 
 app = FastAPI(
     title=settings.app_name,
@@ -36,7 +43,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# app.middleware("http")(request_context_middleware)
+app.middleware("http")(request_context_middleware)
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")

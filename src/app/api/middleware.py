@@ -46,10 +46,17 @@ async def request_context_middleware(
         return response
 
     except Exception:
+        duration_ms = round(
+            (time.perf_counter() - start_time) * 1000,
+            2,
+        )
+
         logger.exception(
             "http_request_failed",
             method=request.method,
             path=request.url.path,
+            request_id=request_id,
+            duration_ms=duration_ms,
         )
         raise
 
