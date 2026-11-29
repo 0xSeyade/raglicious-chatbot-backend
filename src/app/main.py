@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, AsyncGenerator
+
+from app.infrastructure.database.session import engine
+
 from app.api.v1.chat.router import router as chat_router
 from app.api.v1.health.router import router as health_router
 from app.core.config import get_settings
@@ -30,9 +35,18 @@ configure_logging(
     environment=settings.environment,
 )
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    yield
+
+    await engine.dispose()
+
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
+    lifespan=lifespan,
 )
 
 app.add_middleware(
