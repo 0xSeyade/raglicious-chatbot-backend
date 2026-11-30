@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from uuid import UUID
 
 from app.api.dependencies import get_chat_service
@@ -11,20 +11,24 @@ from app.api.v1.chat.schemas import (
 )
 from app.application.chat.services import ChatService
 
+from app.core.rate_limiter import limiter
+
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.post("", response_model=SendMessageResponse)
+@limiter.limit("10/minute")
 async def send_message(
-    request: SendMessageRequest,
+    payload: SendMessageRequest,
+    request: Request,
     chat_service: Annotated[
         ChatService,
         Depends(get_chat_service),
     ],
 ) -> SendMessageResponse:
     result = await chat_service.send_message(
-        message=request.message,
-        conversation_id=request.conversation_id,
+        message=payload.message,
+        conversation_id=payload.conversation_id,
     )
     return SendMessageResponse(
         conversation_id=result.conversation_id,
@@ -32,8 +36,13 @@ async def send_message(
     )
 
 
-@router.get("/{conversation_id}/messages", response_model=ConversationHistoryResponse)
+@router.get(
+    "/{conversation_id}/messages",
+    response_model=ConversationHistoryResponse,
+)
+@limiter.limit("60/minute")
 async def get_conversation_messages(
+    request: Request,
     conversation_id: UUID,
     chat_service: Annotated[
         ChatService,

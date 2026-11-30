@@ -221,3 +221,25 @@ def test_chat_returns_404_when_conversation_not_found(
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "conversation_not_found"
+
+
+def test_chat_rate_limit_exceeded(
+    override_chat_service,
+) -> None:
+    service = SuccessfulChatService()
+    override_chat_service(service)
+
+    with TestClient(
+        app,
+        client=("198.51.100.10", 12345),
+    ) as test_client:
+        responses = [
+            test_client.post(
+                "api/v1/chat",
+                json={"message": "Peace"},
+            )
+            for _ in range(11)
+        ]
+
+    assert all(response.status_code == 200 for response in responses[:10])
+    assert responses[10].status_code == 429
