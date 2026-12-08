@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     database_url: str
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    max_request_body_bytes: int = Field(
+        default=1_048_576,
+        gt=0,
+        description="Maximum size of request body in bytes (default: 1MB)",
+    )
+
     @field_validator("log_level")
     @classmethod
     def validate_log_level(cls, value: str) -> str:
